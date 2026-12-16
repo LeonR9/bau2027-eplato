@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>BAU 2027 – ePlato Messe-Tracker</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2433;--mut:#6b7587;--pri:#0a5cff;--ok:#1a9f5b;--no:#d64545;--warn:#e89b0c;--line:#e3e8f0}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#0a2a6b,#0a5cff);color:#fff;padding:22px 28px}
+header h1{margin:0 0 4px;font-size:24px}
+header p{margin:0;opacity:.85}
+main{padding:20px 28px;max-width:1500px;margin:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px #0001;border-left:5px solid var(--pri)}
+.kpi b{display:block;font-size:28px;line-height:1.1}
+.kpi span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.kpi.ok{border-color:var(--ok)}.kpi.no{border-color:var(--no)}.kpi.warn{border-color:var(--warn)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:16px}
+.panel{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px #0001}
+.panel h3{margin:0 0 10px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.bar{display:flex;height:22px;border-radius:11px;overflow:hidden;background:#e9edf4;margin:6px 0 10px}
+.bar i{display:block;height:100%;transition:width .3s}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut)}
+.leg em{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.row-s{display:flex;justify-content:space-between;font-size:12px;margin-top:8px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;align-items:center}
+.tools input,.tools select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+.tools input{min-width:240px}
+button{padding:8px 14px;border:0;border-radius:8px;background:var(--pri);color:#fff;font:inherit;cursor:pointer}
+button.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.tablewrap{background:var(--card);border-radius:12px;box-shadow:0 1px 3px #0001;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:1100px}
+th{position:sticky;top:0;background:#eef2f9;text-align:left;padding:10px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);cursor:pointer;white-space:nowrap}
+td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+tr.done td{background:#f3fbf6}
+tr.no td{background:#fdf4f4}
+.name{font-weight:600}
+.desc{color:var(--mut);font-size:12px;max-width:330px}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.pA{background:#d9f3e4;color:#116b3b}.pB{background:#fff0cf;color:#8a5a00}.pC{background:#e8ecf3;color:#4a5568}.pN{background:#dce8ff;color:#0a3fa8}
+.stand{font-weight:600;white-space:nowrap}
+td label{display:flex;gap:5px;align-items:center;white-space:nowrap;cursor:pointer}
+td input[type=text]{width:100%;min-width:180px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit}
+.int{display:flex;flex-direction:column;gap:2px}
+@media print{header{background:#0a2a6b!important;-webkit-print-color-adjust:exact}.tools{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>BAU 2027 München – ePlato Messe-Tracker</h1>
+  <p>11.–15.01.2027 · Nur deutsche Aussteller · Haken und Notizen werden automatisch in diesem Browser gespeichert</p>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="charts">
+    <div class="panel"><h3>Besuchsfortschritt</h3><div class="bar" id="bVisit"></div><div class="leg" id="lVisit"></div></div>
+    <div class="panel"><h3>Interesse</h3><div class="bar" id="bInt"></div><div class="leg" id="lInt"></div></div>
+    <div class="panel"><h3>Kontaktkarte / Karteikarte</h3><div class="bar" id="bCard"></div><div class="leg" id="lCard"></div></div>
+    <div class="panel"><h3>Fortschritt je Priorität</h3><div id="prio"></div></div>
+    <div class="panel"><h3>Fortschritt je Halle</h3><div id="hall"></div></div>
+  </div>
+
+  <div class="tools">
+    <input id="q" placeholder="Suche (Firma, Produkt, Halle …)">
+    <select id="fPrio"><option value="">Alle Prioritäten</option><option>A</option><option>B</option><option>C</option><option>Netzwerk</option></select>
+    <select id="fHall"><option value="">Alle Hallen</option></select>
+    <select id="fVisit"><option value="">Besuch: alle</option><option value="1">Waren da</option><option value="0">Noch nicht da</option></select>
+    <select id="fInt"><option value="">Interesse: alle</option><option value="ja">Interesse</option><option value="nein">Kein Interesse</option><option value="offen">Offen</option></select>
+    <button class="sec" id="exp">CSV exportieren</button>
+    <button class="sec" id="print">Drucken</button>
+    <button class="sec" id="reset">Zurücksetzen</button>
+  </div>
+
+  <div class="tablewrap"><table>
+    <thead><tr>
+      <th data-k="prio">Prio</th><th data-k="name">Firma</th><th data-k="stand">Halle / Stand</th><th data-k="cat">Kategorie</th><th>Was sie machen</th>
+      <th data-k="visited">Waren da</th><th data-k="interest">Interesse</th><th data-k="card">Karte</th><th>Zusatzinfos</th>
+    </tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+</main>
+<script>
+const DATA=[
+["Netzwerk","ABB AG","A2.532","Elektrotechnik","Bereits im ePlato-Netzwerk – Bestandskontakt pflegen"],
+["Netzwerk","Albrecht Jung GmbH & Co. KG","C2.530","Installationstechnik","Bereits im ePlato-Netzwerk (Jung)"],
+["Netzwerk","GIRA Giersiepen GmbH & Co. KG","C2.321","Installationstechnik","Bereits im ePlato-Netzwerk – Schalter, Steckdosen, KNX"],
+["Netzwerk","WAGO GmbH & Co. KG","A2.335","Verbindungstechnik","Bereits im ePlato-Netzwerk"],
+["Netzwerk","Warema Renkhoff SE","C2.338","Sonnenschutz/Steuerung","Bereits im ePlato-Netzwerk"],
+["Netzwerk","Vitramo GmbH","B2.438","Infrarotheizung","Bereits im ePlato-Netzwerk"],
+["Netzwerk","BS Bodensteckdosen Systemtechnik GmbH","B2.131","Installationstechnik","Bereits im ePlato-Netzwerk – Bodentanks, Energiesäulen"],
+["A","Eltako GmbH","C2.231","Gebäudetechnik","Schaltgeräte, Smart Building, Funk – seit über 75 Jahren"],
+["A","KAISER GmbH & Co. KG","A2.101","Installationstechnik","Elektroinstallationssysteme: Dosen, Einbaugehäuse, Brandschutz"],
+["A","Wieland Electric GmbH","B0.AL2","Installationstechnik","Steckbare Elektroinstallation, Gebäudetechnik"],
+["A","Paulmann Licht GmbH","C3.140","Leuchten","Leuchten und Lichtsysteme"],
+["A","Dinnebier Licht GmbH","A4.338","Leuchten","Leuchten"],
+["A","TKW Elektrotechnische Spezialkabel, Leitungen & Zubehör","C6.333","Kabel & Leitungen","Spezialkabel für Industrie, Bau und Handwerk"],
+["A","Shelly DACH GmbH","C2.539","Smart Home","Smart-Home-Hardware (DACH-Vertrieb)"],
+["A","THPG","C2.226","Installationstechnik","Schalter und Leuchten aus Porzellan und Bakelit"],
+["A","WIR elektronik GmbH & Co. KG","C4.112","Elektronik/Zutritt","eWickler, eDOOR, eSCHLOSS – Made in Germany"],
+["A","Bird Home Automation GmbH","B1.131","Smart Home/Türkommunikation","Home Automation"],
+["A","LED Signages","C3.511","Leuchten","LED-Beschilderung"],
+["B","Hauff-Technik GmbH & Co. KG","A2.322","Kabel-/Rohrdurchführung","Abdichtsysteme für Kabel, Rohre, Hauseinführungen"],
+["B","UGA SYSTEM-TECHNIK GmbH & Co. KG","A1.520","Kabel-/Rohrdurchführung","Gebäudedurchdringungen, wasser- und gasdicht"],
+["B","LST-Deutschland GmbH (Labor Strauss)","B3.520","Gefahrenmelde-/Brandschutztechnik","Professionelle Gebäudesicherheitstechnik"],
+["B","SIMON PROtec Systems GmbH","B1.229","Brandschutz/Antriebe","Antriebe und Steuerung für Rauch- und Wärmeabzug"],
+["B","AUMÜLLER AUMATIC GmbH","B1.118","Antriebe/Steuerung","Fensterautomation, RWA"],
+["B","D+H Mechatronic AG","B1.420","Antriebe/Brandschutz","Gebäudeautomation, RWA, Lüftung"],
+["B","ASSA ABLOY Sicherheitstechnik GmbH","B1.131","Zutritt/Sicherheit","Marken u. a. IKON, effeff"],
+["B","GFS Gesellschaft für Sicherheitstechnik mbH","B1.131","Zutritt/Sicherheit","Fluchtwegsicherung"],
+["B","dormakaba Deutschland GmbH","B1.319","Zutritt/Sicherheit","Zutrittslösungen"],
+["B","GEZE GmbH","B1.538","Tür-/Fenstertechnik","Türantriebe, Sicherheitstechnik"],
+["B","TechSolutions Germany","A3.135-A","Zutritt","Vertrieb Zutrittscontroller TechPoint (DACH)"],
+["B","Hörmann KG Verkaufsgesellschaft","B3.302","Tore/Türen/Antriebe","Tor- und Türantriebe; mehrere Stände B3.100/110/300/310"],
+["B","MHZ HACHTEL GmbH & Co. KG","C2.320","Sonnenschutz","Sicht-, Sonnen- und Insektenschutz"],
+["B","EUROBAUSTOFF Handelsgesellschaft mbH & Co. KG","A1.111","Handel (Baustoff)","Einkaufskooperation, 1.600 Standorte – kein Elektrogroßhandel"],
+["C","Bosch Thermotechnik GmbH (Buderus)","B2.339","Heizung/Lüftung","Zusätzlich Bosch Home Comfort: B2.331"],
+["C","Wolf GmbH","B2.540","Heizung/Lüftung","Wärmepumpen, Lüftung"],
+["C","Kermi GmbH","B2.534","Heizung/Lüftung","Heizen, Lüften, Kühlen"],
+["C","Helios Ventilatoren GmbH + Co KG","B2.530","Lüftung","Lüftungssysteme"],
+["C","Maico Elektroapparate Fabrik GmbH","B2.334","Lüftung","Lüftungslösungen Wohnraum/Gewerbe"],
+["C","Meltem GmbH","B2.533","Lüftung","Dezentrale Lüftungsanlagen"],
+["C","TECE SE","A4.226","Sanitär/Installation","Sanitär- und Installationssysteme"]
+];
+const KEY="bau2027-eplato-v1";
+let S=JSON.parse(localStorage.getItem(KEY)||"{}");
+const rows=DATA.map((d,i)=>({id:i,prio:d[0],name:d[1],stand:d[2],cat:d[3],desc:d[4]}));
+const st=r=>S[r.id]||(S[r.id]={visited:false,interest:"offen",card:false,note:""});
+// Supabase-Zugang (Projekt-URL und anon/public key) hier eintragen; leer = nur lokal speichern
+const SUPABASE_URL="https://phczgtkskzvioscnfczg.supabase.co";
+const SUPABASE_KEY="sb_publishable_kulUnJpo7f5WaVoX6SP_oQ_uha4ZVco";
+const SYNC=!!(SUPABASE_URL&&SUPABASE_KEY);
+const H={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"};
+function setStatus(t,ok){let e=document.getElementById("sync");if(!e){e=document.createElement("div");e.id="sync";e.style.cssText="position:fixed;right:14px;bottom:12px;padding:6px 12px;border-radius:14px;font-size:12px;color:#fff;box-shadow:0 1px 4px #0003";document.body.appendChild(e)}e.textContent=t;e.style.background=ok?"#1a9f5b":"#d64545"}
+async function push(id){
+  if(!SYNC)return;const s=S[id];
+  try{const r=await fetch(SUPABASE_URL+"/rest/v1/tracker?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates"},
+    body:JSON.stringify({id:+id,visited:s.visited,interest:s.interest,card:s.card,note:s.note||"",updated_at:new Date().toISOString()})});
+    setStatus(r.ok?"Live synchronisiert":"Sync-Fehler "+r.status,r.ok)}catch(e){setStatus("Offline – nicht gespeichert",false)}
+}
+async function pull(){
+  if(!SYNC)return;
+  try{const r=await fetch(SUPABASE_URL+"/rest/v1/tracker?select=*",{headers:H});
+    if(!r.ok){setStatus("Sync-Fehler "+r.status,false);return}
+    const rowsDb=await r.json();const a=document.activeElement;
+    const editing=a&&a.closest&&a.closest("tr")?a.closest("tr").dataset.id:null;
+    let changed=false;
+    rowsDb.forEach(x=>{if(String(x.id)===editing)return;const n={visited:x.visited,interest:x.interest,card:x.card,note:x.note||""};
+      if(JSON.stringify(n)!==JSON.stringify(S[x.id]||null)){S[x.id]=n;changed=true}});
+    if(changed){localStorage.setItem(KEY,JSON.stringify(S));render()}
+    setStatus("Live synchronisiert",true);
+  }catch(e){setStatus("Offline",false)}
+}
+const save=(id)=>{localStorage.setItem(KEY,JSON.stringify(S));stats();if(id!==undefined)push(id)};
+const $=id=>document.getElementById(id);
+const hallOf=r=>r.stand.slice(0,2).replace(/\.$/,"");
+const halls=[...new Set(rows.map(hallOf))].sort();
+halls.forEach(h=>$("fHall").insertAdjacentHTML("beforeend",`<option>${h}</option>`));
+const pc={A:"pA",B:"pB",C:"pC",Netzwerk:"pN"};
+let sortK="prio",sortDir=1;
+const pOrder={A:0,B:1,C:2,Netzwerk:3};
+
+function render(){
+  const q=$("q").value.toLowerCase(),fp=$("fPrio").value,fh=$("fHall").value,fv=$("fVisit").value,fi=$("fInt").value;
+  let list=rows.filter(r=>{const s=st(r);
+    return (!q||(r.name+r.desc+r.cat+r.stand+s.note).toLowerCase().includes(q))&&(!fp||r.prio===fp)&&(!fh||hallOf(r)===fh)
+      &&(fv===""||(fv==="1")===s.visited)&&(!fi||s.interest===fi);});
+  list.sort((a,b)=>{let x,y;
+    if(sortK==="prio"){x=pOrder[a.prio];y=pOrder[b.prio]}
+    else if(["visited","interest","card"].includes(sortK)){x=st(a)[sortK];y=st(b)[sortK]}
+    else{x=a[sortK];y=b[sortK]}
+    return (x>y?1:x<y?-1:a.stand.localeCompare(b.stand))*sortDir});
+  $("tb").innerHTML=list.map(r=>{const s=st(r);
+    return `<tr class="${s.interest==="nein"?"no":s.visited?"done":""}" data-id="${r.id}">
+    <td><span class="tag ${pc[r.prio]}">${r.prio==="Netzwerk"?"Netzwerk":"Prio "+r.prio}</span></td>
+    <td class="name">${r.name}</td><td class="stand">${r.stand}</td><td>${r.cat}</td><td class="desc">${r.desc}</td>
+    <td><label><input type="checkbox" data-f="visited" ${s.visited?"checked":""}> ${s.visited?"war da":"noch nicht"}</label></td>
+    <td><div class="int">
+      <label><input type="radio" name="i${r.id}" data-f="interest" value="ja" ${s.interest==="ja"?"checked":""}> Interesse</label>
+      <label><input type="radio" name="i${r.id}" data-f="interest" value="nein" ${s.interest==="nein"?"checked":""}> Kein Interesse</label>
+      <label><input type="radio" name="i${r.id}" data-f="interest" value="offen" ${s.interest==="offen"?"checked":""}> Offen</label></div></td>
+    <td><label><input type="checkbox" data-f="card" ${s.card?"checked":""}> Karte liegt vor</label></td>
+    <td><input type="text" data-f="note" placeholder="Ansprechpartner, Notizen …" value="${(s.note||"").replace(/"/g,"&quot;")}"></td></tr>`}).join("");
+  stats();
+}
+function bar(id,lid,parts){
+  const tot=rows.length;
+  $(id).innerHTML=parts.map(p=>`<i style="width:${p[1]/tot*100}%;background:${p[2]}" title="${p[0]}: ${p[1]}"></i>`).join("");
+  $(lid).innerHTML=parts.map(p=>`<span><em style="background:${p[2]}"></em>${p[0]}: <b>${p[1]}</b></span>`).join("");
+}
+function prog(el,groups){
+  $(el).innerHTML=groups.map(g=>{const pct=g.n?Math.round(g.v/g.n*100):0;
+    return `<div class="row-s"><span>${g.l}</span><span>${g.v}/${g.n} (${pct}%)</span></div>
+    <div class="bar" style="height:10px;margin:3px 0"><i style="width:${pct}%;background:var(--pri)"></i></div>`}).join("");
+}
+function stats(){
+  const all=rows.map(st),n=rows.length;
+  const v=all.filter(s=>s.visited).length,ja=all.filter(s=>s.interest==="ja").length,no=all.filter(s=>s.interest==="nein").length,c=all.filter(s=>s.card).length;
+  $("kpis").innerHTML=`<div class="kpi"><b>${n}</b><span>Firmen gesamt</span></div>
+   <div class="kpi ok"><b>${v}</b><span>Waren da (${Math.round(v/n*100)}%)</span></div>
+   <div class="kpi warn"><b>${n-v}</b><span>Noch offen</span></div>
+   <div class="kpi ok"><b>${ja}</b><span>Interesse</span></div>
+   <div class="kpi no"><b>${no}</b><span>Kein Interesse</span></div>
+   <div class="kpi"><b>${c}</b><span>Karten vorhanden</span></div>
+   <div class="kpi"><b>${v?Math.round(ja/v*100):0}%</b><span>Interesse-Quote (der Besuchten)</span></div>`;
+  bar("bVisit","lVisit",[["Waren da",v,"#1a9f5b"],["Noch nicht",n-v,"#cfd6e3"]]);
+  bar("bInt","lInt",[["Interesse",ja,"#1a9f5b"],["Kein Interesse",no,"#d64545"],["Offen",n-ja-no,"#cfd6e3"]]);
+  bar("bCard","lCard",[["Karte vorhanden",c,"#0a5cff"],["Keine Karte",n-c,"#cfd6e3"]]);
+  prog("prio",["A","B","C","Netzwerk"].map(p=>{const g=rows.filter(r=>r.prio===p);return{l:p==="Netzwerk"?"Netzwerk (Bestand)":"Prio "+p,n:g.length,v:g.filter(r=>st(r).visited).length}}));
+  prog("hall",halls.map(h=>{const g=rows.filter(r=>hallOf(r)===h);return{l:"Halle "+h,n:g.length,v:g.filter(r=>st(r).visited).length}}));
+}
+$("tb").addEventListener("input",e=>{
+  const tr=e.target.closest("tr");if(!tr)return;const s=st(rows[tr.dataset.id]),f=e.target.dataset.f;
+  if(f==="note"){s.note=e.target.value;clearTimeout(window._nt);window._nt=setTimeout(()=>save(tr.dataset.id),500);return}
+  s[f]=e.target.type==="checkbox"?e.target.checked:e.target.value;save(tr.dataset.id);
+  tr.className=s.interest==="nein"?"no":s.visited?"done":"";
+  if(f==="visited")e.target.parentElement.lastChild.textContent=s.visited?" war da":" noch nicht";
+});
+["q","fPrio","fHall","fVisit","fInt"].forEach(i=>$(i).addEventListener("input",render));
+document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{sortDir=sortK===th.dataset.k?-sortDir:1;sortK=th.dataset.k;render()});
+$("print").onclick=()=>print();
+$("reset").onclick=()=>{if(confirm("Alle Eingaben löschen?"+(SYNC?" (gilt für alle Nutzer!)":""))){
+  S={};save();if(SYNC)fetch(SUPABASE_URL+"/rest/v1/tracker?id=gte.0",{method:"DELETE",headers:H});render()}};
+$("exp").onclick=()=>{
+  const h=["Prio","Firma","Stand","Kategorie","Waren da","Interesse","Karte","Notiz"];
+  const l=rows.map(r=>{const s=st(r);return [r.prio,r.name,r.stand,r.cat,s.visited?"ja":"nein",s.interest,s.card?"ja":"nein",s.note]
+    .map(x=>`"${String(x).replace(/"/g,'""')}"`).join(";")});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+[h.join(";"),...l].join("\n")],{type:"text/csv"}));
+  a.download="BAU2027_Ergebnisse.csv";a.click();
+};
+render();
+if(SYNC){pull();setInterval(pull,3000)}
+</script>
+</body>
+</html>
