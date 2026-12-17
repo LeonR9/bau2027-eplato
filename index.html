@@ -80,6 +80,8 @@ td input[type=text]{min-width:0;min-height:44px;font-size:16px}
 @media print{header{background:#0a2a6b!important;-webkit-print-color-adjust:exact}.tools{display:none}}
 tr.best{background:#f1f4f9}tr.best td.na{color:#7a8599;font-style:italic;font-size:12px}
 @media(max-width:720px){tr.best td.na{order:8;grid-column:1/-1;padding:4px 0}}
+details.pitch{margin-top:4px;color:#0a3d91}details.pitch summary{cursor:pointer;font-weight:600;font-size:12px;padding:6px 0;min-height:32px}
+@media(max-width:720px){details.pitch summary{font-size:14px;min-height:44px;display:flex;align-items:center}details.pitch{font-size:14px}}
 </style>
 </head>
 <body>
@@ -313,7 +315,23 @@ const halls=[...new Set(rows.map(hallOf))].sort();
 halls.forEach(h=>$("fHall").insertAdjacentHTML("beforeend",`<option>${h}</option>`));
 const pc={A:"pA",B:"pB",C:"pC",Netzwerk:"pN"};
 let sortK="prio",sortDir=1;
-const isBest=r=>r.prio==="Netzwerk";
+const PITCH=[
+[/Installationstechnik|Gebäudetechnik/,"Elektro ist Kernbranche von ePlato: Ihre Installationsprodukte als Ausschreibungstexte bei Planern, GAEB-Anfragen zentral und mit Duplikatecheck bearbeitet."],
+[/Kabel-\/Rohr|Durchführung/,"Durchführungen und Abschottungen werden spezifiziert, nicht gesucht: ePlato bringt Ihre Ausschreibungstexte dorthin, wo Planer das LV schreiben."],
+[/Kabel|Leitungen/,"Kabel- und Leitungstexte landen über ePlato direkt in den Planer-LVs; Anfragen kommen als GAEB und werden mit Duplikatecheck bearbeitet."],
+[/Leuchten/,"Ihre Leuchten als neutrale und Herstellerausschreibungstexte direkt in den LVs der Planer – ePlato liefert sie GAEB-fähig ohne Medienbruch."],
+[/Smart Home|Türkommunikation/,"Smart-Home-Lösungen brauchen erklärbare Ausschreibungstexte – ePlato stellt sie Planern bereit und holt GAEB-Anfragen direkt ins Haus."],
+[/Zutritt|Sicherheit|Elektronik/,"Zutritts- und Sicherheitssysteme sind erklärungsbedürftig: mit ePlato stehen Ihre Ausschreibungstexte beim Planer und GAEB-Anfragen werden zentral bearbeitet."],
+[/Brandschutz|Gefahrenmelde|Rauch|RWA|Lichtkuppel/,"Brandschutz wird fast immer ausgeschrieben – ePlato bringt Ihre Texte in die LVs der Planer und verarbeitet GAEB-Anfragen automatisiert."],
+[/Antriebe|Tore|Tür-|Türen\/Antriebe/,"Antriebe und Türtechnik werden oft per LV angefragt – ePlato nimmt GAEB-Anfragen an, erkennt Duplikate und stellt Ihre Ausschreibungstexte bereit."],
+[/Sonnenschutz/,"Sonnenschutz-Ausschreibungen eingehend per GAEB? ePlato bearbeitet sie zentral und stellt Ihre Texte Planern kostenfrei bereit."],
+[/Heizung|Lüftung|Wärme/,"Heizung/Lüftung ist stark LV-getrieben – ePlato stellt Ihre Ausschreibungstexte Planern bereit und beschleunigt die GAEB-Angebotsbearbeitung."],
+[/Sanitär/,"Sanitär wird über Großhandel und LV vergeben – ePlato verbindet Planer, Großhandel und Hersteller und bringt Ihre Texte und Produktdaten in die Ausschreibung."],
+[/Entwässerung|Abdichtung|Bauchemie/,"Technische Spezialprodukte werden spezifiziert, nicht gesucht: ePlato bringt Ihre neutralen und Herstellertexte dorthin, wo Planer das LV schreiben."],
+[/Beschläge|Schließ|Fenster|Fassade|Tür/,"Fenster, Türen und Beschläge stehen in fast jedem LV – ePlato liefert Planern Ihre Ausschreibungstexte und holt GAEB-Anfragen digital statt per PDF."],
+[/Dach|Rohbau|Dämmung|Befestigung|Baustoff|Boden|Trennwände|Ausbau|Gerüst|Bauzubehör|Bauprodukte|Handel/,"Bauprodukte werden im LV ausgeschrieben – ePlato stellt Ihre Texte Planern bereit und nimmt GAEB-Anfragen von Handel und Verarbeitern zentral entgegen."]
+];
+const pitch=r=>{const e=PITCH.find(x=>x[0].test(r.cat));return e?e[1]:"ePlato bringt Ihre Ausschreibungstexte in die LVs der Planer und verarbeitet GAEB-Anfragen automatisiert."};const isBest=r=>r.prio==="Netzwerk";
 const srows=rows.filter(r=>!isBest(r));
 const pOrder={A:0,B:1,C:2,Netzwerk:3};
 
@@ -335,7 +353,7 @@ function render(){
     <td><input type="text" data-f="note" placeholder="Ansprechpartner, Notizen …" value="${(s.note||"").replace(/"/g,"&quot;")}"></td></tr>`;
     return `<tr class="${s.interest==="nein"?"no":s.visited?"done":""}" data-id="${r.id}">
     <td><span class="tag ${pc[r.prio]}">${isBest(r)?"Bestandskunde":"Prio "+r.prio}</span></td>
-    <td class="name">${r.name}</td><td class="stand">${r.stand}</td><td>${r.cat}</td><td class="desc">${r.desc}</td>
+    <td class="name">${r.name}</td><td class="stand">${r.stand}</td><td>${r.cat}</td><td class="desc">${r.desc}<details class="pitch"><summary>Gesprächsaufhänger</summary>${pitch(r)}</details></td>
     <td><label><input type="checkbox" data-f="visited" ${s.visited?"checked":""}> ${s.visited?"war da":"noch nicht"}</label></td>
     <td><div class="int">
       <label><input type="radio" name="i${r.id}" data-f="interest" value="ja" ${s.interest==="ja"?"checked":""}> Interesse</label>
