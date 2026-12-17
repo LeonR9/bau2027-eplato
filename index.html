@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a2a6b">
 <title>BAU 2027 – ePlato Messe-Tracker</title>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--ink:#1c2433;--mut:#6b7587;--pri:#0a5cff;--ok:#1a9f5b;--no:#d64545;--warn:#e89b0c;--line:#e3e8f0}
@@ -43,6 +45,38 @@ tr.no td{background:#fdf4f4}
 td label{display:flex;gap:5px;align-items:center;white-space:nowrap;cursor:pointer}
 td input[type=text]{width:100%;min-width:180px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit}
 .int{display:flex;flex-direction:column;gap:2px}
+#cnt{color:var(--mut);font-size:12px;margin:0 0 8px 2px}
+@media(max-width:720px){
+header{padding:14px 14px}header h1{font-size:19px}header p{font-size:12px}
+main{padding:12px 10px 70px}
+.kpis{grid-template-columns:repeat(2,1fr);gap:8px}.kpi{padding:10px 12px}.kpi b{font-size:22px}.kpi span{font-size:11px}
+.charts{grid-template-columns:1fr;gap:8px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tools input,.tools select,.tools button{width:100%;min-width:0;min-height:44px;font-size:16px}
+.tools input{grid-column:1/-1}
+.tablewrap{background:none;box-shadow:none;overflow:visible}
+table,tbody{display:block;min-width:0;width:100%}
+thead{display:none}
+tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:start;background:var(--card);border-radius:12px;box-shadow:0 1px 3px #0002;margin-bottom:12px;padding:12px;border-left:5px solid var(--line)}
+tr.done{background:#f3fbf6;border-left-color:var(--ok)}
+tr.no{background:#fdf4f4;border-left-color:var(--no)}
+tr td,tr.done td,tr.no td{display:block;border:0;padding:0;background:none}
+td:nth-child(2){order:1;grid-column:1/-1;font-size:16px}
+td:nth-child(1){order:2}
+td:nth-child(3){order:3;text-align:right}
+td:nth-child(4){order:4;grid-column:1/-1;color:var(--mut);font-size:12px}
+td:nth-child(5){order:5;grid-column:1/-1;max-width:none;font-size:13px}
+td:nth-child(6){order:6}td:nth-child(8){order:7}
+td:nth-child(7){order:8;grid-column:1/-1}
+td:nth-child(9){order:9;grid-column:1/-1}
+td label{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;white-space:normal;font-size:14px}
+td input[type=checkbox],td input[type=radio]{width:22px;height:22px;flex:none}
+.int{flex-direction:row;flex-wrap:wrap;gap:6px}.int label{flex:1 1 auto;justify-content:center}
+td input[type=text]{min-width:0;min-height:44px;font-size:16px}
+.tag{font-size:12px;padding:4px 10px}
+.stand{font-size:15px}
+#sync{right:50%!important;transform:translateX(50%);bottom:8px!important;white-space:nowrap}
+}
 @media print{header{background:#0a2a6b!important;-webkit-print-color-adjust:exact}.tools{display:none}}
 </style>
 </head>
@@ -72,6 +106,7 @@ td input[type=text]{width:100%;min-width:180px;padding:6px 8px;border:1px solid 
     <button class="sec" id="reset">Zurücksetzen</button>
   </div>
 
+  <div id="cnt"></div>
   <div class="tablewrap"><table>
     <thead><tr>
       <th data-k="prio">Prio</th><th data-k="name">Firma</th><th data-k="stand">Halle / Stand</th><th data-k="cat">Kategorie</th><th>Was sie machen</th>
@@ -120,7 +155,125 @@ const DATA=[
 ["C","Helios Ventilatoren GmbH + Co KG","B2.530","Lüftung","Lüftungssysteme"],
 ["C","Maico Elektroapparate Fabrik GmbH","B2.334","Lüftung","Lüftungslösungen Wohnraum/Gewerbe"],
 ["C","Meltem GmbH","B2.533","Lüftung","Dezentrale Lüftungsanlagen"],
-["C","TECE SE","A4.226","Sanitär/Installation","Sanitär- und Installationssysteme"]
+["C","TECE SE","A4.226","Sanitär/Installation","Sanitär- und Installationssysteme"],
+  ["C","3A Composites GmbH","A2.508","Baustoffe/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","ABS Safety GmbH","A3.303","Befestigung/Rohbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Adolf Würth GmbH & Co. KG","C5.421 / C6.211","Befestigung/Rohbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Aereco GmbH","B2.338","Lüftung","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Austrotherm Dämmstoffe GmbH","A1.109","Rohbau/Dämmung","Hersteller für Dämmstoffe – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Beck & Heun GmbH","A1.402","Befestigung/Rohbau","Die Marke Beck+Heun steht für 60 Jahre Erfahrung in der Entwicklung des Kernproduktes Rollladenkasten – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Bernhard Jäger Betonwerk GmbH & Co. KG","A2.321","Rohbau/Dämmung","Betonfertigteile von JÄGER – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","BETOMAX Systems GmbH & Co. KG","A2.322","Befestigung/Rohbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","BIRCO GmbH","A2.321","Entwässerung/Regenwasser","Bei BIRCO finden Sie langlebige Rinnen, Rigolen und Niederschlagswasser-Behandlungsanlagen – Ausschreibungstexte auf ausschreiben.de"],
+  ["B","BKS GmbH","C4.317","Beschläge/Schließtechnik","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","blizz-z Handwerk Direkt GmbH","B6.532","Baustoffe/Ausbau","blizz-z bietet das Komplettsortiment für den Fliesen- und Natursteinleger – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Brichta GmbH","C2.324","Fenster/Türen/Fassade","Stoff bewegt! – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","CAPAROL Farben Lacke Bautenschutz GmbH","A1.522","Baustoffe/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Carl Prinz GmbH & Co. KG","A5.309","Fenster/Türen/Fassade","Profile für Bodenbeläge, Sockelleisten und Trittschalldämmungen – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Codex GmbH & Co. KG","A4.508","Baustoffe/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Dachziegelwerke Nelskamp GmbH","A3.113","Dach","Ausschreibungstexte von Nelskamp GmbH – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Dallmer GmbH + Co KG","A4.325","Sanitär","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","DEUTSCHE ROCKWOOL GmbH & Co. KG","A1.103","Rohbau/Dämmung","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","DICTATOR Technik GmbH","B3.518","Fenster/Türen/Fassade","DICTATOR ist eine weltweit tätige Unternehmensgruppe mit Schwerpunkt Europa – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Disbon GmbH","A1.522","Baustoffe/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Döllken Profiles GmbH","A5.338","Fenster/Türen/Fassade","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","DORMA Hüppe Raumtrennsysteme GmbH","A4.338","Trennwände/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Dosteba GmbH","A1.438","Rohbau/Dämmung","Ausschreibungstexte auf ausschreiben.de"],
+  ["B","DOYMA GmbH & Co","A1.520","Kabel-/Rohrdurchführung","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Dyson GmbH","A4.338","Sanitär","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","ECO Schulte GmbH & Co. KG","B1.520 / B1.521","Bauprodukte","Mit Produkten von ECO Schulte erhalten Sie Komponenten, die perfekt aufeinander abgestimmt sind – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","effidur GmbH","B2.134","Baustoffe/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Eisedicht GmbH","A2.118 / A2.119","Abdichtung/Bauchemie","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","ELAPRO GmbH& Co. KG","A3.113","Bauzubehör","ELAPRO GmbH & Co – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Electrostar GmbH","C6.104","Sanitär","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","EMCO Bautechnik GmbH","A6.300","Boden/Treppen","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","ENKE WERK Johannes Enke GmbH & Co.KG","B6.239","Abdichtung/Bauchemie","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Erlus AG","A3.401 / A3.402 / A3.507","Dach","Die ERLUS AG gehört zu den führenden Herstellern von Dachkeramik und Kaminbaustoffen in Deutschland – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Eurotec GmbH","C6.409","Befestigung/Rohbau","Mit 25-jährigem Bestehen hat sich Eurotec als feste Größe im Segment der Befestigungstechnik etabliert – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","feco Systeme GmbH","B4.500","Trennwände/Ausbau","Die feco Systeme GmbH entwickelt und vertreibt raumbildende Systemtrennwände in Holz und Glas – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","fischerwerke GmbH & Co. KG","A1.418","Befestigung/Rohbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Forster Profilsysteme GmbH","B1.329","Fenster/Türen/Fassade","Ausschreibungstexte auf ausschreiben.de"],
+  ["B","FSB Franz Schneider Brakel GmbH + Co KG","C4.315","Beschläge/Schließtechnik","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Funke Kunststoffe GmbH","B3.331","Entwässerung/Regenwasser","Funke Industrie ist ein Unternehmensbereich der Funke Kunststoffe GmbH – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Geberit Vertriebs GmbH","A4.338","Sanitär","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Graf GmbH","A2.403","Entwässerung/Regenwasser","Ausschreibungstexte auf ausschreiben.de"],
+  ["B","Gretsch-Unitas GmbH Baubeschläge","C4.317","Beschläge/Schließtechnik","Planung – Entwicklung – Umsetzung: Alles aus einer Hand! – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","GROHE Deutschland Vertriebs GmbH","A4.411 / A4.514","Sanitär","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Grömo GmbH & Co. KG","A3.311","Entwässerung/Regenwasser","Ausschreibungstexte auf ausschreiben.de"],
+  ["B","GU Automatic GmbH","C4.317","Beschläge/Schließtechnik","GU Automatic GmbH, Ihr zuverlässiger Partner im Bereich der Türautomation! – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","GUTMANN Bausysteme GmbH","C4.411","Fenster/Türen/Fassade","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Hasit Trockenmörtel GmbH","A4.338","Baustoffe/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Heco-Schrauben GmbH & Co. KG","C6.406","Befestigung/Rohbau","Die HECO-Schrauben GmbH & Co – Ausschreibungstexte auf ausschreiben.de"],
+  ["B","Hekatron Vertriebs GmbH","B3.405","Brandschutz/Gefahrenmelder","Feststellanlagen, Rauchschaltanlagen für Raumlüftungstechnik und Rauchwarnmelder – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Henkel AG & Co. KGaA","B6.124 / B6.412","Baustoffe/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","heroal - Johann Henkenjohann GmbH & Co. KG","B1.310","Fenster/Türen/Fassade","Ausschreibungstexte auf ausschreiben.de"],
+  ["B","Hilti Deutschland AG","C5.101","Befestigung/Brandschutz","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","inVENTer GmbH","B2.135","Lüftung","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","ISO-Chemie GmbH","B2.303 / B6.432","Abdichtung/Bauchemie","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","James Hardie Europe GmbH","A2.502 / B0.ML1","Fenster/Türen/Fassade","James Hardie Europe ist weltweit führend in der Herstellung von Fassadenbekleidungen aus Faserzement – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Kalzip GmbH","A4.338","Dach","Kalzip® – maßgeschneiderte Gebäudehüllen aus Aluminium – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","KEIMFARBEN GmbH","A1.231","Baustoffe/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","KÖSTER BAUCHEMIE AG","B6.219","Abdichtung/Bauchemie","Der KÖSTER LV-Katalog umfasst Lösungen zur Abdichtung, Sanierung und zum Schutz von Bauwerken – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","KRASO GmbH & Co. KG","A2.121","Rohbau/Dämmung","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","KRINNER Schraubfundamente GmbH","A1.205","Befestigung/Rohbau","Schraubfundamente der V-Serie als Bauprodukt – Ausschreibungstexte auf ausschreiben.de"],
+  ["B","LAMILUX Heinrich Strunz GmbH","C3.302","Lichtkuppeln/RWA","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Lehnert GmbH","A4.338","Trennwände/Ausbau","Wir sind Lehnert – die mit den Trennwandsystemen – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Leipfinger-Bader GmbH","A1.411 / A1.511","Rohbau/Dämmung","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Leviat GmbH","A2.239","Befestigung/Rohbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Lindner Group KG","A2.303","Trennwände/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","LohrElement GmbH","A1.100","Rohbau/Dämmung","Preisgünstig Schalen und Dämmen – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","LOROWERK K.H. Vahlbrauk GmbH & Co. KG","B2.502","Entwässerung/Regenwasser","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Mall GmbH","A1.224","Entwässerung/Regenwasser","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","MASTERTEC GmbH & Co.KG","A2.129","Bauzubehör","MASTERTEC wurde 1998 durch Gabriele und Rainer Kropfelder gegründet – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","maxit Gruppe / Franken Maxit Mauermörtel GmbH & Co.","A1.240","Baustoffe/Ausbau","Beton, Putz, Estrich, WDVS – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Moll Bauökologische Produkte GmbH","B6.514 / B6.515","Baustoffe/Ausbau","pro clima ist eine Marke der Firma MOLL bauökologische Produkte GmbH – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Möller GmbH & Co. KG","B5.402","Fenster/Türen/Fassade","Möller produziert mit dem Holz-Verbund-Werkstoff LIGNODUR® Profile für vielseitigste Anwendungen – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","MUNK GmbH","C6.340","Bauzubehör","Entdecken Sie die führende Qualität und Sicherheit mit MUNK Günzburger Steigtechnik – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","nora systems GmbH","A6.310","Boden/Treppen","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Osmo Holz und Color GmbH & Co. KG","B5.318","Baustoffe/Ausbau","Osmo Holz Fassade zu vertikalen und/oder horizontalen Befestigung – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Pauli + Sohn GmbH","C4.406","Fenster/Türen/Fassade","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Peikko Deutschland GmbH","A2.408","Befestigung/Rohbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Pitzl Metallbau GmbH & Co. KG","B5.119","Befestigung/Rohbau","Die Firma Pitzl bietet seit über 35 Jahren innovative Holzverbindungssysteme für höchste Ansprüche – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","PohlCon GmbH","A1.422","Befestigung/Rohbau","PohlCon GmbH steht für qualitativ hochwertige Produkte und für sichere Abläufe sowie Prozesse – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","portal Vordach-Systeme GmbH","B4.538","Dach","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","PREFA GmbH Alu-Dächer & -Fassaden","A3.405 / A3.505","Dach","Dach- und Fassadenprodukte aus Aluminium – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Profiltec Bausysteme GmbH","B2.303","Dach","Qualität – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","profine GmbH","B2.121 / B2.126","Fenster/Türen/Fassade","Fenster, Türen, Haustüren, Hebe-Schiebe-Türen, Rollladenkasten und Rollladen aus KÖMMERLING Profilen – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","puren GmbH","A1.220","Rohbau/Dämmung","Das Tätigkeitsfeld der puren Gruppe ist breit gefächert – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","RAICO Bautechnik GmbH","B1.308","Fenster/Türen/Fassade","RAICO bietet Architekten ein Maximum an Gestaltungsfreiheit und hohe Beratungskompetenz – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","RECKLI GmbH","A2.321","Rohbau/Dämmung","RECKLI steht für individuelle Fassadengestaltung mit Architekturbeton – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","REISSER Schraubentechnik GmbH","B2.303","Befestigung/Rohbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Remmers Gruppe SE","B6.402","Abdichtung/Bauchemie","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Rex Industrie-Produkte Graf von Rex GmbH","B6.540","Baustoffe/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Roma KG","C2.311 / C2.511","Fenster/Türen/Fassade","Ausschreibungstexte auf ausschreiben.de"],
+  ["B","Roto Frank Fenster- und Türtechnologie GmbH","C4.501 / C4.502","Beschläge/Schließtechnik","Die Roto Frank Holding AG entstand als Familienunternehmen im Jahr 1935 – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Schlagmann Poroton Vertriebs GmbH","A2.103","Rohbau/Dämmung","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Schlüter-Systems KG","A4.518","Baustoffe/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Schüco International KG","B1.301 / B1.311 / B1.501 / B1.511 / FOE.VIP","Fenster/Türen/Fassade","Die Schüco Gruppe entwickelt und vertreibt Systemlösungen für Fenster, Türen und Fassaden – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Schwarzwälder Edelputzwerk GmbH","A1.239","Baustoffe/Ausbau","Die Gründung der Schwarzwälder Edelputzwerk GmbH erfolgte 1971 – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Sievert Baustoffe SE & Co. KG","B6.416","Baustoffe/Ausbau","Sievert ist der internationale Hersteller und Spezialist für nachhaltige Premium-Baustoffe – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Sika Deutschland CH AG & Co KG","A1.501 / A1.502 / A2.321 / B0.AL1","Abdichtung/Bauchemie","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Solarlux GmbH","C1.119","Dach","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Sopro Bauchemie GmbH","B6.103","Baustoffe/Ausbau","Sopro bietet ein komplettes Sortiment im Bereich Fliesentechnik, Baustoffe und GaLaBau – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","SPAX International GmbH & Co. KG","C6.101 / C6.106","Befestigung/Rohbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","STEICO SE","B5.502","Rohbau/Dämmung","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","STEXON GmbH","A3.137-B","Befestigung/Rohbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Stiebel Eltron Deutschland Vertriebs GmbH","B2.330","Heizung","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Strähle Raum-Systeme GmbH","C3.521","Trennwände/Ausbau","Strähle ist der Spezialist für Trennwand-, Raum-in-Raum- und Akustiksysteme – Ausschreibungstexte auf ausschreiben.de"],
+  ["B","Süd-Metall Beschläge GmbH","B2.324 / B4.504","Beschläge/Schließtechnik","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Systea GmbH","A2.210","Fenster/Türen/Fassade","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Tremco CPG Germany GmbH","A2.302","Abdichtung/Bauchemie","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Triflex GmbH & Co. KG","B3.331 / B6.512","Abdichtung/Bauchemie","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Uzin Utz SE","B0.PG1","Baustoffe/Ausbau","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","VASNER","C2.134","Heizung","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Viessmann Deutschland GmbH","B2.139","Heizung","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","VOLA GmbH","A4.338","Sanitär","VOLA wird jetzt seit 40 Jahren hergestellt – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","WEBAC-Chemie GmbH","B6.231","Abdichtung/Bauchemie","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Wellhöfer Treppen GmbH & Co. KG","B5.232","Boden/Treppen","Seit 75 Jahren entwickelt und produziert Wellhöfer Bodentreppen – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","WEM Flächenheizung und -kühlung","B2.138","Heizung","Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Wilhelm Layher GmbH & Co.KG","A3.414","Gerüste","LAYHER – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Zambelli RIB-ROOF GmbH & Co. KG","A3.314","Entwässerung/Regenwasser","RIB-ROOF Metalldachsysteme, Metallfassaden, Dachentwässerung – Ausschreibungstexte auf ausschreiben.de"],
+  ["C","Ziegelsysteme Michael Kellerer GmbH & Co.KG","A3.540","Rohbau/Dämmung","Hochwärmedämmende Ziegel für Einfamilienhäuser, Mehrfamilienhäuser und Objektbauten – Ausschreibungstexte auf ausschreiben.de"]
 ];
 const KEY="bau2027-eplato-v1";
 let S=JSON.parse(localStorage.getItem(KEY)||"{}");
@@ -181,6 +334,7 @@ function render(){
       <label><input type="radio" name="i${r.id}" data-f="interest" value="offen" ${s.interest==="offen"?"checked":""}> Offen</label></div></td>
     <td><label><input type="checkbox" data-f="card" ${s.card?"checked":""}> Karte liegt vor</label></td>
     <td><input type="text" data-f="note" placeholder="Ansprechpartner, Notizen …" value="${(s.note||"").replace(/"/g,"&quot;")}"></td></tr>`}).join("");
+  $("cnt").textContent=list.length+" von "+rows.length+" Firmen";
   stats();
 }
 function bar(id,lid,parts){
