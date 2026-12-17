@@ -78,6 +78,8 @@ td input[type=text]{min-width:0;min-height:44px;font-size:16px}
 #sync{right:50%!important;transform:translateX(50%);bottom:8px!important;white-space:nowrap}
 }
 @media print{header{background:#0a2a6b!important;-webkit-print-color-adjust:exact}.tools{display:none}}
+tr.best{background:#f1f4f9}tr.best td.na{color:#7a8599;font-style:italic;font-size:12px}
+@media(max-width:720px){tr.best td.na{order:8;grid-column:1/-1;padding:4px 0}}
 </style>
 </head>
 <body>
@@ -97,7 +99,7 @@ td input[type=text]{min-width:0;min-height:44px;font-size:16px}
 
   <div class="tools">
     <input id="q" placeholder="Suche (Firma, Produkt, Halle …)">
-    <select id="fPrio"><option value="">Alle Prioritäten</option><option>A</option><option>B</option><option>C</option><option>Netzwerk</option></select>
+    <select id="fPrio"><option value="">Alle Prioritäten</option><option>A</option><option>B</option><option>C</option><option value="Netzwerk">Bestandskunden</option></select>
     <select id="fHall"><option value="">Alle Hallen</option></select>
     <select id="fVisit"><option value="">Besuch: alle</option><option value="1">Waren da</option><option value="0">Noch nicht da</option></select>
     <select id="fInt"><option value="">Interesse: alle</option><option value="ja">Interesse</option><option value="nein">Kein Interesse</option><option value="offen">Offen</option></select>
@@ -311,6 +313,8 @@ const halls=[...new Set(rows.map(hallOf))].sort();
 halls.forEach(h=>$("fHall").insertAdjacentHTML("beforeend",`<option>${h}</option>`));
 const pc={A:"pA",B:"pB",C:"pC",Netzwerk:"pN"};
 let sortK="prio",sortDir=1;
+const isBest=r=>r.prio==="Netzwerk";
+const srows=rows.filter(r=>!isBest(r));
 const pOrder={A:0,B:1,C:2,Netzwerk:3};
 
 function render(){
@@ -324,8 +328,13 @@ function render(){
     else{x=a[sortK];y=b[sortK]}
     return (x>y?1:x<y?-1:a.stand.localeCompare(b.stand))*sortDir});
   $("tb").innerHTML=list.map(r=>{const s=st(r);
+    if(isBest(r))return `<tr class="best" data-id="${r.id}">
+    <td><span class="tag ${pc[r.prio]}">Bestandskunde</span></td>
+    <td class="name">${r.name}</td><td class="stand">${r.stand}</td><td>${r.cat}</td><td class="desc">${r.desc}</td>
+    <td class="na" colspan="3">nicht in Statistik</td>
+    <td><input type="text" data-f="note" placeholder="Ansprechpartner, Notizen …" value="${(s.note||"").replace(/"/g,"&quot;")}"></td></tr>`;
     return `<tr class="${s.interest==="nein"?"no":s.visited?"done":""}" data-id="${r.id}">
-    <td><span class="tag ${pc[r.prio]}">${r.prio==="Netzwerk"?"Netzwerk":"Prio "+r.prio}</span></td>
+    <td><span class="tag ${pc[r.prio]}">${isBest(r)?"Bestandskunde":"Prio "+r.prio}</span></td>
     <td class="name">${r.name}</td><td class="stand">${r.stand}</td><td>${r.cat}</td><td class="desc">${r.desc}</td>
     <td><label><input type="checkbox" data-f="visited" ${s.visited?"checked":""}> ${s.visited?"war da":"noch nicht"}</label></td>
     <td><div class="int">
@@ -334,11 +343,11 @@ function render(){
       <label><input type="radio" name="i${r.id}" data-f="interest" value="offen" ${s.interest==="offen"?"checked":""}> Offen</label></div></td>
     <td><label><input type="checkbox" data-f="card" ${s.card?"checked":""}> Karte liegt vor</label></td>
     <td><input type="text" data-f="note" placeholder="Ansprechpartner, Notizen …" value="${(s.note||"").replace(/"/g,"&quot;")}"></td></tr>`}).join("");
-  $("cnt").textContent=list.length+" von "+rows.length+" Firmen";
+  $("cnt").textContent=list.length+" von "+rows.length+" Firmen · "+(rows.length-srows.length)+" Bestandskunden nicht in Statistik";
   stats();
 }
 function bar(id,lid,parts){
-  const tot=rows.length;
+  const tot=srows.length||1;
   $(id).innerHTML=parts.map(p=>`<i style="width:${p[1]/tot*100}%;background:${p[2]}" title="${p[0]}: ${p[1]}"></i>`).join("");
   $(lid).innerHTML=parts.map(p=>`<span><em style="background:${p[2]}"></em>${p[0]}: <b>${p[1]}</b></span>`).join("");
 }
@@ -348,10 +357,10 @@ function prog(el,groups){
     <div class="bar" style="height:10px;margin:3px 0"><i style="width:${pct}%;background:var(--pri)"></i></div>`}).join("");
 }
 function stats(){
-  const all=rows.map(st),n=rows.length;
+  const all=srows.map(st),n=srows.length;
   const v=all.filter(s=>s.visited).length,ja=all.filter(s=>s.interest==="ja").length,no=all.filter(s=>s.interest==="nein").length,c=all.filter(s=>s.card).length;
   $("kpis").innerHTML=`<div class="kpi"><b>${n}</b><span>Firmen gesamt</span></div>
-   <div class="kpi ok"><b>${v}</b><span>Waren da (${Math.round(v/n*100)}%)</span></div>
+   <div class="kpi ok"><b>${v}</b><span>Waren da (${n?Math.round(v/n*100):0}%)</span></div>
    <div class="kpi warn"><b>${n-v}</b><span>Noch offen</span></div>
    <div class="kpi ok"><b>${ja}</b><span>Interesse</span></div>
    <div class="kpi no"><b>${no}</b><span>Kein Interesse</span></div>
@@ -360,8 +369,8 @@ function stats(){
   bar("bVisit","lVisit",[["Waren da",v,"#1a9f5b"],["Noch nicht",n-v,"#cfd6e3"]]);
   bar("bInt","lInt",[["Interesse",ja,"#1a9f5b"],["Kein Interesse",no,"#d64545"],["Offen",n-ja-no,"#cfd6e3"]]);
   bar("bCard","lCard",[["Karte vorhanden",c,"#0a5cff"],["Keine Karte",n-c,"#cfd6e3"]]);
-  prog("prio",["A","B","C","Netzwerk"].map(p=>{const g=rows.filter(r=>r.prio===p);return{l:p==="Netzwerk"?"Netzwerk (Bestand)":"Prio "+p,n:g.length,v:g.filter(r=>st(r).visited).length}}));
-  prog("hall",halls.map(h=>{const g=rows.filter(r=>hallOf(r)===h);return{l:"Halle "+h,n:g.length,v:g.filter(r=>st(r).visited).length}}));
+  prog("prio",["A","B","C"].map(p=>{const g=rows.filter(r=>r.prio===p);return{l:"Prio "+p,n:g.length,v:g.filter(r=>st(r).visited).length}}));
+  prog("hall",halls.map(h=>{const g=srows.filter(r=>hallOf(r)===h);return{l:"Halle "+h,n:g.length,v:g.filter(r=>st(r).visited).length}}).filter(g=>g.n));
 }
 $("tb").addEventListener("input",e=>{
   const tr=e.target.closest("tr");if(!tr)return;const s=st(rows[tr.dataset.id]),f=e.target.dataset.f;
